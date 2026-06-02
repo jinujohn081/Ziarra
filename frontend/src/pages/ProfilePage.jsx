@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { logout } from "../redux/slices/authSlice";
 import { clearCart } from "../redux/slices/cartSlice";
+import { Link } from "react-router-dom";
 
 const ProfilePage = () => {
   const { user } = useSelector((state) => state.auth);
@@ -39,10 +40,14 @@ const ProfilePage = () => {
             >
               Logout
             </button>
+            <p className="text-emerald-700 text-sm mt-10">
+              <Link to="/my-orders">View my orders</Link>
+            </p>
           </div>
           {/* right section orders table */}
           <div className="w-full md:w-2/3 lg:w-3/4">
             <MyOrders />
+            git
           </div>
         </div>
       </div>

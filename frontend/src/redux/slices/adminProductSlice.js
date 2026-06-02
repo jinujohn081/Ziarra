@@ -38,7 +38,7 @@ export const updateProduct = createAsyncThunk(
   "adminProducts/updateProducts",
   async ({ id, productData }) => {
     const response = await axios.put(
-      `${API_URL}/api/admin/products/${id}`,
+      `${API_URL}/api/products/${id}`,
       productData,
       {
         headers: {
