@@ -1,7 +1,11 @@
 const express = require("express");
 const cors = require("cors");
+const dotenv = require("dotenv");
+
+dotenv.config();
 
 const connectDB = require("./config/db");
+
 const userRoutes = require("./routes/userRoutes");
 const productRoutes = require("./routes/productRoutes");
 const cartRoutes = require("./routes/cartRoutes");
@@ -12,23 +16,33 @@ const subscribeRoute = require("./routes/subscribeRoute");
 const adminRoutes = require("./routes/adminRoutes");
 const productadminRoutes = require("./routes/productAdminRoutes");
 const adminOrderRoutes = require("./routes/adminOrderRoutes");
-const dotenv = require("dotenv");
 
-dotenv.config();
 const app = express();
-app.use(express.json());
-app.use(cors());
 
-//connect to mongodb database
+const allowedOrigins = [
+  "https://ziarra-hvih.vercel.app",
+  "https://ziarra.vercel.app",
+  "http://localhost:5173",
+];
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
+
+app.use(express.json());
+
+// MongoDB
 connectDB();
 
-const PORT = process.env.PORT;
+// Root route
 app.get("/", (req, res) => {
   res.send("Welcome to ziarra api");
 });
 
-//API Routes
-
+// API routes
 app.use("/api/users", userRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
@@ -37,12 +51,18 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api", subscribeRoute);
 
-//Admin routes
+// Admin routes
 app.use("/api/admin/users", adminRoutes);
 app.use("/api/admin/products", productadminRoutes);
 app.use("/api/admin/orders", adminOrderRoutes);
 
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
-//password=5V6epYzva1BmLCci
+module.exports = app;
+
+// Local development
+if (require.main === module) {
+  const PORT = process.env.PORT || 9000;
+
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
