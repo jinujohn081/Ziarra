@@ -1,13 +1,14 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
-// Retrieve user info and token from localstorage
+// Retrieve user info and token from localStorage
 const userFromStorage = localStorage.getItem("userInfo")
   ? JSON.parse(localStorage.getItem("userInfo"))
   : null;
 
 // Guest ID
 const initialGuestId = localStorage.getItem("guestId") || `guest_${Date.now()}`;
+
 localStorage.setItem("guestId", initialGuestId);
 
 // Initial state
@@ -18,9 +19,7 @@ const initialState = {
   error: null,
 };
 
-// =========================
 // LOGIN USER
-// =========================
 export const loginUser = createAsyncThunk(
   "auth/loginUser",
   async (userData, { rejectWithValue }) => {
@@ -40,9 +39,7 @@ export const loginUser = createAsyncThunk(
   }
 );
 
-// =========================
 // REGISTER USER
-// =========================
 export const registerUser = createAsyncThunk(
   "auth/registerUser",
   async (userData, { rejectWithValue }) => {
@@ -63,25 +60,31 @@ export const registerUser = createAsyncThunk(
     }
   }
 );
-// slice
+
+// AUTH SLICE
 const authSlice = createSlice({
   name: "auth",
   initialState,
+
   reducers: {
     logout: (state) => {
       state.user = null;
-      state.guestId = `guest_${new Date().getTime()}`; //Reset guestId on logout
+      state.guestId = `guest_${Date.now()}`;
+
       localStorage.removeItem("userInfo");
       localStorage.removeItem("userToken");
-      localStorage.setItem("guestId", state.guestId); //set new guest Id in local storage
+      localStorage.setItem("guestId", state.guestId);
     },
+
     generateNewGuestId: (state) => {
-      state.guestId = `guest_${new Date().getTime()}`;
+      state.guestId = `guest_${Date.now()}`;
       localStorage.setItem("guestId", state.guestId);
     },
   },
+
   extraReducers: (builder) => {
     builder
+      // LOGIN
       .addCase(loginUser.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -89,11 +92,14 @@ const authSlice = createSlice({
       .addCase(loginUser.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload;
+        state.error = null;
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload;
+        state.error = action.payload || action.error.message || "Login failed";
       })
+
+      // REGISTER
       .addCase(registerUser.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -101,13 +107,16 @@ const authSlice = createSlice({
       .addCase(registerUser.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload;
+        state.error = null;
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload.message;
+        state.error =
+          action.payload || action.error.message || "Registration failed";
       });
   },
 });
 
 export const { logout, generateNewGuestId } = authSlice.actions;
+
 export default authSlice.reducer;
